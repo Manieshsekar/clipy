@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ffmpegPath, ffprobePath, findExecutable } from "../src/proc.js";
 
 const tempDirs: string[] = [];
+const hostPlatform = process.platform === "win32" ? "win32" : "linux";
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -96,7 +97,7 @@ describe("ffmpegPath", () => {
     const onPath = tempDir();
     stub(onPath, "ffmpeg");
     const chosen = stub(tempDir(), "mine-ffmpeg");
-    expect(ffmpegPath("linux", { PATH: onPath, CLIPY_FFMPEG: chosen })).toBe(chosen);
+    expect(ffmpegPath(hostPlatform, { PATH: onPath, CLIPY_FFMPEG: chosen })).toBe(chosen);
   });
 
   it("finds a bare CLIPY_FFMPEG on PATH", () => {
@@ -125,7 +126,7 @@ describe("ffprobePath", () => {
     stub(onPath, "ffmpeg");
     stub(onPath, "ffprobe");
     const chosen = stub(tempDir(), "mine-ffprobe");
-    expect(ffprobePath("linux", { PATH: onPath, CLIPY_FFPROBE: chosen })).toBe(chosen);
+    expect(ffprobePath(hostPlatform, { PATH: onPath, CLIPY_FFPROBE: chosen })).toBe(chosen);
     expect(ffprobePath("linux", { PATH: onPath, CLIPY_FFPROBE: "/nope/ffprobe" })).toBeNull();
   });
 
